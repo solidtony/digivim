@@ -1,0 +1,192 @@
+*digimon.txt*  Digivim - Digimon Virtual Pet for Vim
+
+==============================================================================
+CONTENTS                                                    *digimon-contents*
+
+  1. Introduction ............................ |digimon-intro|
+  2. Commands ................................ |digimon-commands|
+  3. Window Keybindings ...................... |digimon-mappings|
+  4. Life Stages & Evolution ................. |digimon-evolution|
+  5. Profiles & Multi-Session Sync ........... |digimon-profiles|
+  6. Configuration ........................... |digimon-config|
+
+==============================================================================
+1. INTRODUCTION                                                *digimon-intro*
+
+Digivim brings an authentic Digital Monster Ver. 1 virtual pet directly into
+Vim. Your Digimon hatches from a Digitama and progresses through its life
+stages (Egg -> Baby I -> Baby II -> Rookie -> Champion -> Ultimate) based on
+both elapsed time and your Vim typing, motions, edits, yanks, commands, and
+file saves.
+
+The pet lives in a real Vim window (not a popup), so you can move and resize
+it freely using standard |CTRL-W| window commands (`<C-w>H`, `<C-w>J`,
+`<C-w>K`, `<C-w>L`, `<C-w>>`, `<C-w><`, `<C-w>+`, `<C-w>-`, `<C-w>=`).
+
+==============================================================================
+2. COMMANDS                                                 *digimon-commands*
+
+:DigimonOpen                                                    *:DigimonOpen*
+        Open the Digimon split window without stealing cursor focus.
+
+:DigimonClose                                                  *:DigimonClose*
+        Hide the Digimon window. Your pet continues living and syncing in the
+        background.
+
+:DigimonToggle                                                *:DigimonToggle*
+        Toggle the Digimon window open or closed.
+
+:DigimonFeed [meat|vitamin]                                     *:DigimonFeed*
+        Feed your Digimon. `meat` restores Hunger (+1g); `vitamin` restores
+        Strength and Energy (+2g, excessive vitamins risk sickness).
+
+:DigimonTrain                                                  *:DigimonTrain*
+        Train your Digimon (-2 EN, -2g, +Strength, +XP, +Training count).
+
+:DigimonClean                                                  *:DigimonClean*
+        Flush accumulated poop before it makes your Digimon sick.
+
+:DigimonHeal                                                    *:DigimonHeal*
+        Administer medicine to cure sickness or injury.
+
+:DigimonLights                                                *:DigimonLights*
+        Toggle lights off/on to put your Digimon to sleep or wake it up.
+
+:DigimonBattle                                                *:DigimonBattle*
+        Spar against a wild Digimon of the same stage (-4 EN, -3g). Winning
+        battles boosts XP and contributes toward Ultimate evolution.
+
+:DigimonStatus                                                *:DigimonStatus*
+        Print full vitals, Vim activity stats, battle record, and discovered
+        Digimon Dex.
+
+:DigimonProfile [name]                                       *:DigimonProfile*
+        Without an argument, display the active profile and list saved
+        profiles. With `[name]`, switch to (or create) that profile.
+
+:DigimonReset[!]                                               *:DigimonReset*
+        Hatch a new Digitama for the next generation (keeps your discovered
+        Dex). Add `!` to skip confirmation.
+
+:DigimonSync                                                    *:DigimonSync*
+        Force an immediate disk sync and redraw.
+
+==============================================================================
+3. WINDOW KEYBINDINGS                                       *digimon-mappings*
+
+When your cursor is inside the `__Digimon__` window:
+
+  `f`   Feed Meat                   `v`   Give Vitamin
+  `t`   Train                       `b`   Sparring Battle
+  `c`   Clean / Flush Poop          `h`   Heal Medicine
+  `l`   Toggle Lights (Sleep/Wake)  `i`   Show Detailed Status
+  `p`   Switch Profile              `R`   Reset / Hatch New Egg
+  `r`   Force Sync & Redraw         `?`   Toggle In-Window Help
+  `q`   Close Digimon Window
+
+==============================================================================
+4. LIFE STAGES & EVOLUTION                                 *digimon-evolution*
+
+Digivim follows the classic Digital Monster Ver. 1 progression:
+
+  Egg (Digitama) -> Baby I (Botamon) -> Baby II (Koromon)
+    -> Rookie:   Agumon (<=2 care mistakes) | Betamon (3+ care mistakes)
+    -> Champion: Greymon, Tyranomon, Devimon, Meramon, Airdramon, Seadramon,
+                 or Numemon (determined by care mistakes & training/Vim XP)
+    -> Ultimate: MetalGreymon, Mamemon, or Monzaemon (from well-trained
+                 Numemon with high battle win rate or training mastery!)
+
+==============================================================================
+5. PROFILES & MULTI-SESSION SYNC                            *digimon-profiles*
+
+If no profile is selected, Digivim automatically creates and stores a
+`default` profile in your user data directory:
+
+  Linux/macOS: `$XDG_DATA_HOME/digivim/profiles/<profile>/state.json`
+               or `~/.local/share/digivim/profiles/<profile>/state.json`
+  Windows:     `%APPDATA%/digivim/profiles/<profile>/state.json`
+
+When multiple Vim sessions are open for the same user and profile:
+- State mutations use atomic directory locks and atomic temp-file renames.
+- Typing, saves, commands, and care actions from ANY session merge cleanly
+  into the shared state without clobbering other sessions.
+- Animation frames and walking offsets are derived deterministically from
+  shared state and wall-clock time, so all open Vim sessions display your
+  Digimon doing the exact same thing in lockstep.
+
+==============================================================================
+6. CONFIGURATION                                              *digimon-config*
+
+Set any of these in your `vimrc` before loading plugins:
+
+`g:digimon_profile`           (default: `'default'`)
+        Profile name to load on startup. Also respects `$DIGIMON_PROFILE`.
+
+`g:digimon_data_dir`          (default: `''`)
+        Custom base directory for profile storage.
+
+`g:digimon_auto_open`         (default: `0`)
+        Set to `1` to open the Digimon window automatically on Vim startup.
+
+`g:digimon_window_position`   (default: `'botright vsplit'`)
+        Split command used when opening the window (e.g. `'botright split'`,
+        `'topleft vsplit'`).
+
+`g:digimon_window_width`      (default: `38`)
+        Initial column width for vertical splits.
+
+`g:digimon_window_height`     (default: `23`)
+        Initial row height for horizontal splits.
+
+`g:digimon_renderer`          (default: `'bitmap'`)
+        Pixel sprite renderer for the 32x16 V-Pet LCD display:
+          `'bitmap'`  (default) Renders 16x16/32x16 original sprites with
+                      crisp Unicode half-block pixels (`▀▄█`) inside the
+                      buffer. Works in all terminals and tmux/SSH.
+          `'braille'` Renders the 32x16 LCD sprites using compact Unicode
+                      Braille dot-matrix cells (`⠀-⣿`).
+          `'image'`   Opt-in Vim 9.2 graphical `+image_popup` LCD rendering
+                      for terminals that truly support Kitty or Sixel
+                      graphics (falls back to `'bitmap'` otherwise).
+
+`g:digimon_image_scale`       (default: `5`)
+        Integer pixel scale factor for the Vim 9.2 graphical 32x16 LCD image
+        overlay (e.g. `5` produces a crisp 160x80 dot-matrix LCD image).
+
+`g:digimon_winfixsize`        (default: `0`)
+        Set to `1` to enable `winfixwidth`/`winfixheight`. Defaults to `0` so
+        `<C-w>=` and all resize commands treat it like any regular window.
+
+`g:digimon_auto_close_last_win` (default: `1`)
+        Automatically close Vim if the Digimon window is the only window left
+        after closing your editing buffers.
+
+`g:digimon_sync_interval_ms`  (default: `750`)
+        Sync and animation refresh interval in milliseconds.
+
+`g:digimon_time_scale`        (default: `'session'`)
+        Lifecycle pacing: `'fast'` (minutes), `'session'` (hours of Vim work),
+        `'realtime'` (classic multi-day V-Pet), or a numeric speed multiplier.
+
+`g:digimon_offline_decay`     (default: `'gentle'`)
+        `'gentle'` prevents starvation/death while Vim is closed overnight;
+        `'strict'` runs full Tamagotchi neglect rules even when offline.
+
+`g:digimon_spam_cooldown`     (default: `15`)
+        Cooldown period in seconds for anti-spam diminishing returns.
+        Repeatedly spamming the same key, motion, or command decays its XP
+        effectiveness down toward 0% until the cooldown clears or you switch
+        to other Vim controls.
+
+`g:digimon_variety_window`    (default: `90`)
+        Rolling window in seconds for the Vim Control Variety Bonus. Using a
+        mix of all 6 Vim control categories (typing, motions, normal edits,
+        yanks/deletes, Ex commands, and buffer saves) awards up to 150% MAX XP.
+
+`g:digimon_use_unicode`       (default: `1`)
+        Set to `0` for pure ASCII borders, hearts, and progress bars.
+
+`g:digimon_notify_events`     (default: `1`)
+        Echo status messages when executing care actions.
+
+vim:tw=78:ts=8:ft=help:norl:
